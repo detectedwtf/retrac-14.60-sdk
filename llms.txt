@@ -1,0 +1,44 @@
+# Retrac 14.60 SDK Viewer (AI / LLM Index)
+
+> Static UE 4.26 SDK reference for Fortnite 14.60 (`4.26.0-14786821+++Fortnite+Release-14.60`).
+> Designed for both human browsing and direct AI agent consumption.
+
+## Fast Entry Points (Fetch These First)
+- `data/ai-quickref.md` — Compact (~3 KB) Markdown cheat sheet with all core 14.60 global RVAs, non-reflected offsets, and the 20 most-used classes (`UWorld`, `AFortPawn`, `AFortPlayerPawn`, `AFortPlayerStateAthena`, `AFortWeapon`, etc.).
+- `data/OffsetsInfo.json` — Raw Dumper-7 global RVAs (`GWorld`, `GObjects`, `GNames`, `ProcessEvent`, `AppendString`).
+
+## Full Machine-Readable SDK Endpoints
+All files are static JSON under `data/` using Dumper-7 Dumpspace format:
+- `data/ClassesInfo.json` — 10,847 classes. Format: `{"data": [{"ClassName": [{"__InheritInfo": [...]}, {"__MDKClassSize": bytes}, {"PropName": [[typeName, kind, ptr, templateArgs], offset, size, arrayDim, optBitIndex]}]}]}`
+- `data/StructsInfo.json` — 5,206 structs (same member schema as `ClassesInfo.json`).
+- `data/EnumsInfo.json` — 2,302 enums. Format: `{"data": [{"EnumName": [[{"Key": val}, ...], "underlyingType"]}]}`
+- `data/FunctionsInfo.json` — 4,349 class UFunction tables. Format: `{"data": [{"ClassName": [{"FuncName": [retTypeTuple, [[paramTypeTuple, flags, paramName], ...], execRVA, funcFlags]}]}]}`
+
+## Deep-Link URLs (For Browser Agents / Humans)
+- `#offsets` — Global RVAs & Decryption snippets
+- `#class/<ClassName>` — e.g. `#class/AFortPlayerPawn`
+- `#struct/<StructName>` — e.g. `#struct/FMinimalViewInfo`
+- `#enum/<EnumName>` — e.g. `#enum/EFortResourceType`
+- `#func/<ClassName>` — e.g. `#func/AFortPlayerController`
+- `#search/<PropertyName>` — Global property search across all classes & structs
+
+## Key Global Offsets (14.60)
+- `GWorld`: `0x951B9D0`
+- `GObjects`: `0x93E0A40` (`FUObjectItem` size `0x18`)
+- `GNames`: `0x93C3F00`
+- `ProcessEvent`: `0x376B220` (index `0x43`)
+- `FName::AppendString`: `0x355E530`
+- `CameraCaseSelector`: `0x92359E4` (`uint8`, `0..5`)
+
+## Decryption Notes
+1. **Camera 6-Case Decryption (`sub_141C4FE80`)**:
+   - Selector at `ImageBase + 0x92359E4` (`0..5`).
+   - Case 0: XOR stream from `enc + 0x0A`, seed `0xA9F6C294`, `key -= 9`.
+   - Case 1: `out[i] = src[1+i] + (~src[1+i+9])`.
+   - Case 2: XOR stream from `enc + 0x0A`, seed `0xDE0E4F55`, `key += 11`.
+   - Case 3: `stream = *(uint64*)(enc + 4)`, literal seed `edi = 0x071D3C28` (do NOT add ImageBase), `idx = len + ((i&1)+1)*(len>>1) - i`, `out[i] = stream[idx] - (edi & 0xFF)`, `edi ^= ~(i << 4)`.
+   - Case 4: literal seed `edi = 0x03A2B834` (do NOT add ImageBase), `out[i] = enc[9 + len - i] + (edi & 0xFF)`, `edi = ((i*4) ^ edi) ^ 1`.
+   - Case 5: `stream = *(uint64*)(enc + 4)`, seed `key = 0x1C372DA8`, `idx = i + len*((i%3 != 1)+1)`, `out[i] = stream[idx] ^ (key & 0xFF)`, `key += 17`.
+   - In-game `CameraCachePrivate` (`0x1AB0`) holds encrypted garbage floats (e.g. `-8.73e+25`); always reject `|Location.x/y/z| > 500000.0f`.
+2. **Lobby Player Name (`APlayerState::PlayerNamePrivate` @ `0x300`)**:
+   - `key = (key + 3) % 8; buf[i] ^= key;`

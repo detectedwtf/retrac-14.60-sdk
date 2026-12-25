@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Retrac 14.60 UE 4.26 SDK Viewer — Offsets, Classes, Structs, Enums, Functions, and Decryption. AI-ready via /llms.txt and /data/ai-quickref.md." />
+  <link rel="alternate" type="text/plain" title="LLMs.txt AI Index" href="llms.txt" />
+  <title>Retrac 14.60 · SDK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brand-home" title="Home (Offsets & Decryption)">
+      <span class="brand-mark"></span>
+      <span class="brand-title">retrac</span>
+      <span class="brand-ver">14.60</span>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="offsets">Offsets</button>
+      <button class="tab" data-tab="classes">Classes <span class="count" id="cnt-classes"></span></button>
+      <button class="tab" data-tab="structs">Structs <span class="count" id="cnt-structs"></span></button>
+      <button class="tab" data-tab="enums">Enums <span class="count" id="cnt-enums"></span></button>
+      <button class="tab" data-tab="functions">Functions <span class="count" id="cnt-functions"></span></button>
+      <button class="tab" data-tab="propsearch">Search</button>
+    </nav>
+
+    <div class="topbar-right">
+      <span class="status" id="load-status">loading</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar hidden" id="sidebar">
+      <div class="search-wrap">
+        <input id="sidebar-search" type="text" placeholder="Filter..." autocomplete="off" spellcheck="false" />
+        <kbd class="kbd">/</kbd>
+      </div>
+      <div class="sidebar-meta" id="sidebar-meta">0 items</div>
+      <div class="item-list" id="item-list"></div>
+    </aside>
+
+    <section class="content" id="content">
+      <div class="empty-state">Loading SDK...</div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copied</div>
+  <script src="app.js"></script>
+</body>
+</html>
